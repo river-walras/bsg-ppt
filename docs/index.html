@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSG Strategy — Walras Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <style>
+    :root {
+      --bg:          #05070E;
+      --surface:     #090C18;
+      --card:        #0D1220;
+      --card-hover:  #111829;
+      --border:      #1A2236;
+      --border-mid:  #243048;
+      --gold:        #C9A84C;
+      --gold-dim:    rgba(201,168,76,0.10);
+      --gold-glow:   rgba(201,168,76,0.20);
+      --teal:        #12B5A6;
+      --teal-dim:    rgba(18,181,166,0.10);
+      --text:        #DDE3EF;
+      --text-sec:    #8B96B2;
+      --text-muted:  #3D4D6B;
+      --green:       #22C55E;
+      --red:         #EF4444;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+      font-size: 16px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    /* ── Header ────────────────────────────────────────────── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 52px;
+      background: rgba(5,7,14,0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .logo span {
+      color: var(--text-sec);
+      font-weight: 400;
+      font-size: 14px;
+      margin-left: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    nav { display: flex; gap: 28px; }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    nav a:hover, nav a.active { color: var(--gold); }
+
+    .header-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    /* ── Side Dots ─────────────────────────────────────────── */
+    #side-nav {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .side-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border-mid);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .side-dot:hover { background: var(--text-muted); transform: scale(1.4); }
+    .side-dot.active { background: var(--gold); transform: scale(1.5); }
+
+    /* ── Section base ──────────────────────────────────────── */
+    section {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wrap {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 52px;
+      width: 100%;
+    }
+
+    .sec-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(38px, 4.5vw, 56px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    h2 em { font-style: italic; color: var(--gold); }
+
+    .sec-desc {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-sec);
+      max-width: 520px;
+    }
+
+    /* ── Reveal animation ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+    .reveal-d5 { transition-delay: 0.5s; }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* HERO                                                     */
+    /* ──────────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      overflow: hidden;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-glow-1 {
+      top: -20%; left: -15%;
+      width: 65%; height: 65%;
+      background: radial-gradient(ellipse, rgba(18,181,166,0.055) 0%, transparent 70%);
+      animation: glowDrift1 18s ease-in-out infinite alternate;
+    }
+
+    .hero-glow-2 {
+      bottom: -20%; right: -10%;
+      width: 55%; height: 60%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.05) 0%, transparent 70%);
+      animation: glowDrift2 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowDrift1 {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(8%,6%) scale(1.15); }
+    }
+    @keyframes glowDrift2 {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(-6%,-8%) scale(1.12); }
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,34,54,0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,34,54,0.35) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 860px;
+      padding: 0 40px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.2s ease forwards;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 9vw, 104px);
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.025em;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s ease forwards;
+    }
+
+    h1 em { font-style: italic; color: var(--gold); }
+
+    .hero-sub {
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--text-sec);
+      line-height: 1.7;
+      max-width: 580px;
+      margin: 0 auto 60px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s ease forwards;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.85s ease forwards;
+    }
+
+    .hstat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 22px 34px;
+      min-width: 164px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .hstat:first-child { border-radius: 10px 0 0 10px; }
+    .hstat:last-child  { border-radius: 0 10px 10px 0; }
+
+    .hstat::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .hstat:hover { background: var(--card-hover); }
+    .hstat:hover::after { opacity: 1; }
+
+    .hstat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .hstat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .hstat-val.pos { color: var(--green); }
+    .hstat-val.neg { color: var(--red); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* PERFORMANCE                                              */
+    /* ──────────────────────────────────────────────────────── */
+    #performance {
+      background: var(--surface);
+    }
+
+    #performance .wrap {
+      padding-top: 60px;
+      padding-bottom: 60px;
+    }
+
+    .chart-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title-area h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .chart-title-area p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .period-pills {
+      display: flex;
+      gap: 3px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .ppill {
+      padding: 5px 13px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.15s;
+    }
+
+    .ppill:hover { color: var(--text); background: var(--border); }
+    .ppill.on { background: var(--gold); color: #000; font-weight: 600; }
+
+    .chart-area {
+      height: 360px;
+      padding: 20px 24px 12px;
+      position: relative;
+    }
+
+    .series-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px 26px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sleg {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-sec);
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .sleg:hover { border-color: var(--border-mid); color: var(--text); }
+    .sleg.off { opacity: 0.3; }
+
+    .sleg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Metrics grid */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .mcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .mcard-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      font-size: 12px;
+    }
+
+    .mrow-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-sec);
+    }
+
+    .mrow-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mval {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .mval.pos { color: var(--green); }
+    .mval.neg { color: var(--red); }
+
+    /* No data state */
+    .no-data {
+      padding: 64px 32px;
+      text-align: center;
+    }
+
+    .no-data h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .no-data code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--teal);
+      background: var(--bg);
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .no-data p {
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* OBJECTIVE                                                */
+    /* ──────────────────────────────────────────────────────── */
+    #objective {
+      justify-content: center;
+    }
+
+    #objective .wrap {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .obj-layout {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 72px;
+      align-items: start;
+      margin-top: 52px;
+    }
+
+    .obj-body p {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--text-sec);
+      line-height: 1.85;
+      margin-bottom: 22px;
+    }
+
+    .obj-body strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .formula-block {
+      margin-top: 32px;
+      background: var(--card);
+      border-left: 2px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: 24px 28px;
+    }
+
+    .formula-block h4 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    .formula-block p {
+      font-size: 14px;
+      color: var(--text-sec);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .formula-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      background: var(--bg);
+      border-radius: 5px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      letter-spacing: 0.03em;
+    }
+
+    /* Allocation visual */
+    .alloc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 30px;
+      position: sticky;
+      top: 72px;
+    }
+
+    .alloc-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .alloc-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 28px;
+    }
+
+    .abar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .abar-label {
+      font-size: 13px;
+      font-weight: 500;
+      width: 70px;
+      flex-shrink: 0;
+    }
+
+    .abar-track {
+      flex: 1;
+      height: 5px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .abar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .abar-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-sec);
+      width: 36px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .rebal-note {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Tier overlay */
+    .tier-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tier-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .tier-cell-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .tier-cell-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* FEATURES                                                 */
+    /* ──────────────────────────────────────────────────────── */
+    #features {
+      background: var(--surface);
+      justify-content: center;
+    }
+
+    #features .wrap {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 48px;
+    }
+
+    .fcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 30px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .fcard::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-glow), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .fcard:hover { background: var(--card-hover); }
+    .fcard:hover::before { opacity: 1; }
+
+    .fcard-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 18px;
+    }
+
+    .fcard-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .fcard-body {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-sec);
+      line-height: 1.78;
+    }
+
+    .fcard-badge {
+      margin-top: 18px;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+      padding: 4px 10px;
+      background: var(--teal-dim);
+      border-radius: 4px;
+    }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* WHY BSG                                                  */
+    /* ──────────────────────────────────────────────────────── */
+    #why {
+      justify-content: center;
+    }
+
+    #why .wrap {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 48px;
+    }
+
+    .wcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 32px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .wcard:hover {
+      border-color: rgba(201,168,76,0.25);
+      transform: translateY(-2px);
+    }
+
+    .wcard.wide {
+      grid-column: span 2;
+      display: flex;
+      gap: 52px;
+      background: linear-gradient(130deg, #0A1218 0%, #0D1220 100%);
+      border-color: rgba(18,181,166,0.2);
+    }
+
+    .wcard.wide:hover { border-color: rgba(18,181,166,0.4); }
+
+    .wnum {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold);
+      opacity: 0.3;
+      flex-shrink: 0;
+    }
+
+    .wcard h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .wcard p {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-sec);
+      line-height: 1.82;
+    }
+
+    /* ──────────────────────────────────────────────────────── */
+    /* FOOTER                                                   */
+    /* ──────────────────────────────────────────────────────── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 44px 0;
+    }
+
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    /* ── Responsive layout ─────────────────────────────────── */
+    @media (max-width: 768px) {
+      html {
+        scroll-snap-type: none;
+      }
+
+      #header {
+        height: 56px;
+        padding: 0 24px;
+        gap: 18px;
+      }
+
+      nav {
+        gap: 16px;
+      }
+
+      nav a {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      .header-right,
+      #side-nav {
+        display: none;
+      }
+
+      section {
+        min-height: auto;
+        padding-top: 56px;
+      }
+
+      .wrap {
+        padding: 0 28px;
+      }
+
+      #performance .wrap,
+      #objective .wrap,
+      #features .wrap,
+      #why .wrap {
+        padding-top: 56px;
+        padding-bottom: 56px;
+      }
+
+      #hero {
+        min-height: 100vh;
+      }
+
+      .hero-inner {
+        width: 100%;
+        max-width: none;
+        padding: 0 28px;
+      }
+
+      .hero-sub {
+        margin-bottom: 38px;
+      }
+
+      .hero-stats {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .hstat {
+        min-width: 0;
+        flex: 1 1 calc(50% - 8px);
+        max-width: 260px;
+        border-radius: 10px;
+        padding: 18px 20px;
+      }
+
+      .hstat:first-child,
+      .hstat:last-child {
+        border-radius: 10px;
+      }
+
+      .metrics-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .obj-layout {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        margin-top: 36px;
+      }
+
+      .alloc-card {
+        position: static;
+      }
+
+      .tier-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 36px;
+      }
+
+      .why-grid {
+        grid-template-columns: 1fr;
+        margin-top: 36px;
+      }
+
+      .wcard.wide {
+        grid-column: auto;
+      }
+
+      footer .wrap {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-copy {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 375px) {
+      #header {
+        padding: 0 16px;
+      }
+
+      .logo {
+        font-size: 17px;
+      }
+
+      .logo span,
+      nav {
+        display: none;
+      }
+
+      .wrap {
+        padding: 0 16px;
+      }
+
+      #performance .wrap,
+      #objective .wrap,
+      #features .wrap,
+      #why .wrap {
+        padding-top: 44px;
+        padding-bottom: 44px;
+      }
+
+      .hero-inner {
+        padding: 0 16px;
+      }
+
+      .hero-eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-size: clamp(50px, 16vw, 64px);
+        margin-bottom: 24px;
+      }
+
+      .hero-sub {
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+
+      .hero-stats {
+        gap: 8px;
+      }
+
+      .hstat {
+        flex-basis: 100%;
+        max-width: none;
+        padding: 16px 18px;
+      }
+
+      .hstat-val {
+        font-size: 22px;
+      }
+
+      .chart-toolbar {
+        padding: 16px;
+      }
+
+      .period-pills {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .ppill {
+        flex: 0 0 auto;
+      }
+
+      .chart-area {
+        height: 300px;
+        padding: 16px 12px 8px;
+      }
+
+      .series-bar {
+        padding: 12px 16px;
+      }
+
+      .metrics-row,
+      .obj-layout,
+      .tier-grid,
+      .feat-grid,
+      .why-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .formula-block,
+      .alloc-card,
+      .fcard,
+      .wcard {
+        padding: 22px 18px;
+      }
+
+      .formula-line {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+
+      .wcard.wide {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .wnum {
+        font-size: 54px;
+      }
+    }
+
+    @media (max-width: 320px) {
+      #header {
+        height: 52px;
+        padding: 0 12px;
+      }
+
+      section {
+        padding-top: 52px;
+      }
+
+      .wrap,
+      .hero-inner {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      #performance .wrap,
+      #objective .wrap,
+      #features .wrap,
+      #why .wrap {
+        padding-top: 36px;
+        padding-bottom: 36px;
+      }
+
+      .hero-eyebrow {
+        letter-spacing: 0.1em;
+      }
+
+      h1 {
+        font-size: 48px;
+      }
+
+      h2 {
+        font-size: 34px;
+      }
+
+      .hstat,
+      .mcard,
+      .formula-block,
+      .alloc-card,
+      .fcard,
+      .wcard {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<header id="header">
+  <div class="logo">Walras Research <span>BSG</span></div>
+  <nav>
+    <a href="#hero" class="active">Overview</a>
+    <a href="#performance">Performance</a>
+    <a href="#objective">Objective</a>
+    <a href="#features">Features</a>
+    <a href="#why">Why BSG</a>
+  </nav>
+  <div class="header-right" id="hdr-date">—</div>
+</header>
+
+<!-- ── SIDE NAV ────────────────────────────────────────────── -->
+<div id="side-nav">
+  <div class="side-dot active" data-t="hero"></div>
+  <div class="side-dot" data-t="performance"></div>
+  <div class="side-dot" data-t="objective"></div>
+  <div class="side-dot" data-t="features"></div>
+  <div class="side-dot" data-t="why"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- HERO                                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Bitcoin &nbsp;·&nbsp; S&amp;P 500 &nbsp;·&nbsp; Gold</p>
+    <h1>The <em>BSG</em><br>Strategy</h1>
+    <p class="hero-sub">
+      Inflation-aware, volatility-weighted allocation across three
+      uncorrelated asset classes — rebalanced monthly for optimal
+      risk-adjusted returns across every market regime.
+    </p>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-label">Total Return</div>
+        <div class="hstat-val" id="h-total">—</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-label">Ann. CAGR</div>
+        <div class="hstat-val" id="h-cagr">—</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-label">Sharpe Ratio</div>
+        <div class="hstat-val" id="h-sharpe">—</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-label">MDD</div>
+        <div class="hstat-val" id="h-mdd">—</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-label">Volatility</div>
+        <div class="hstat-val" id="h-vol">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PERFORMANCE                                                -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="performance">
+  <div class="wrap">
+    <div class="sec-tag reveal">Track Record</div>
+    <h2 class="reveal reveal-d1">Performance <em>Analysis</em></h2>
+    <p class="sec-desc reveal reveal-d2">
+      Cumulative return index rebased to 100 at the start of each selected period.
+      Click series names to toggle visibility.
+    </p>
+
+    <div style="margin-top:36px" id="perf-content">
+      <div class="chart-panel reveal reveal-d3">
+        <div class="chart-toolbar">
+          <div class="chart-title-area">
+            <h3>Cumulative Return Index (rebased 100)</h3>
+            <p id="chart-range">Loading data…</p>
+          </div>
+          <div class="period-pills" id="periods">
+            <button class="ppill" data-p="ALL">ALL</button>
+            <button class="ppill" data-p="5Y">5Y</button>
+            <button class="ppill" data-p="2Y">2Y</button>
+            <button class="ppill on" data-p="1Y">1Y</button>
+            <button class="ppill" data-p="YTD">YTD</button>
+            <button class="ppill" data-p="6M">6M</button>
+            <button class="ppill" data-p="3M">3M</button>
+            <button class="ppill" data-p="1M">1M</button>
+          </div>
+        </div>
+        <div class="chart-area">
+          <canvas id="perfChart"></canvas>
+        </div>
+        <div class="series-bar" id="series-bar"></div>
+      </div>
+
+      <div class="metrics-row" id="metrics-row"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- OBJECTIVE                                                  -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="objective">
+  <div class="wrap">
+    <div class="sec-tag reveal">Investment Objective</div>
+    <h2 class="reveal reveal-d1">Precision Risk <em>Management</em></h2>
+
+    <div class="obj-layout">
+      <div class="obj-body reveal reveal-d2">
+        <p>BSG aims to deliver <strong>protection against inflation</strong> and superior risk-adjusted returns by dynamically allocating across Bitcoin, the S&amp;P 500, and Gold — three assets with fundamentally different macroeconomic sensitivities.</p>
+        <p>The strategy rebalances <strong>monthly</strong> according to inverse volatility weightings. The less volatile asset automatically receives the higher allocation, continuously de-risking the portfolio as market conditions shift.</p>
+        <p>Bitcoin provides <strong>asymmetric upside</strong> in risk-on environments. Gold anchors the portfolio in risk-off regimes, excelling when real interest rates fall. SPY contributes broad equity growth exposure. Together, they cover the full macroeconomic cycle — whether inflation is rising or falling, whether risk appetite is expanding or contracting.</p>
+      </div>
+
+      <div class="reveal reveal-d3">
+        <div class="alloc-card">
+          <h3>Illustrative Allocation</h3>
+          <div class="alloc-caption">Monthly rebalancing example</div>
+          <div class="abar-row">
+            <div class="abar-label">Bitcoin</div>
+            <div class="abar-track"><div class="abar-fill" style="width:20%;background:#F59E0B"></div></div>
+            <div class="abar-pct">20%</div>
+          </div>
+          <div class="abar-row">
+            <div class="abar-label">Gold</div>
+            <div class="abar-track"><div class="abar-fill" style="width:54%;background:#C9A84C"></div></div>
+            <div class="abar-pct">54%</div>
+          </div>
+          <div class="abar-row">
+            <div class="abar-label">S&amp;P 500</div>
+            <div class="abar-track"><div class="abar-fill" style="width:26%;background:#60A5FA"></div></div>
+            <div class="abar-pct">26%</div>
+          </div>
+          <div class="rebal-note">
+            Allocations adjust monthly based on each asset's historic volatility. The least volatile asset receives the greatest weight, with Bitcoin subject to a maximum allocation cap.
+          </div>
+
+          <div class="tier-grid" style="margin-top:24px">
+            <div class="tier-cell">
+              <div class="tier-cell-label">Tier 0</div>
+              <div class="tier-cell-val">100%</div>
+            </div>
+            <div class="tier-cell">
+              <div class="tier-cell-label">Tier 1</div>
+              <div class="tier-cell-val">70%</div>
+            </div>
+            <div class="tier-cell">
+              <div class="tier-cell-label">Tier 2</div>
+              <div class="tier-cell-val">45%</div>
+            </div>
+            <div class="tier-cell">
+              <div class="tier-cell-label">Tier 3</div>
+              <div class="tier-cell-val">20%</div>
+            </div>
+          </div>
+          <div class="rebal-note" style="margin-top:8px;padding-top:12px">
+            A downside overlay automatically reduces exposure during adverse market conditions, scaling from full allocation down to a minimum floor.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- FEATURES                                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-tag reveal">Key Features</div>
+    <h2 class="reveal reveal-d1">Built for <em>Resilience</em></h2>
+    <p class="sec-desc reveal reveal-d2">Six structural properties that differentiate BSG from passive multi-asset approaches.</p>
+
+    <div class="feat-grid">
+      <div class="fcard reveal reveal-d2">
+        <div class="fcard-icon">⚡</div>
+        <div class="fcard-title">Deep Liquidity</div>
+        <div class="fcard-body">All three underlying assets are among the world's most liquid markets. Gold trades over $150 billion per day. SPY commands over $30 billion in daily volume. Bitcoin's on-chain transactions exceed $6 billion per day — and growing rapidly.</div>
+        <div class="fcard-badge">≥ $186B combined daily volume</div>
+      </div>
+      <div class="fcard reveal reveal-d3">
+        <div class="fcard-icon">〜</div>
+        <div class="fcard-title">Controlled Volatility</div>
+        <div class="fcard-body">The inverse-volatility weighting mechanism continuously calibrates risk exposure. BSG's realized volatility has been approximately that of US TIPS — materially lower than equity or crypto indices — while retaining meaningful upside participation.</div>
+        <div class="fcard-badge" id="feat-vol-badge">~TIPS-level volatility</div>
+      </div>
+      <div class="fcard reveal reveal-d4">
+        <div class="fcard-icon">◈</div>
+        <div class="fcard-title">True Diversification</div>
+        <div class="fcard-body">Bitcoin and Gold represent the highest-quality hard assets in the digital and physical worlds. Their orthogonal macro sensitivities — risk-on versus risk-off — create genuine diversification rather than correlated return streams. SPY adds equity growth alpha.</div>
+        <div class="fcard-badge">Low inter-asset correlation</div>
+      </div>
+      <div class="fcard reveal reveal-d2">
+        <div class="fcard-icon">▽</div>
+        <div class="fcard-title">Drawdown Mitigation</div>
+        <div class="fcard-body">A three-tier overlay automatically reduces position sizes during sustained drawdown regimes, scaling exposure to 70%, 45%, or 20% of target. Activated by the Signed Efficiency Ratio, this systematic risk management significantly reduces peak-to-trough drawdowns.</div>
+        <div class="fcard-badge" id="feat-mdd-badge">Loading…</div>
+      </div>
+      <div class="fcard reveal reveal-d3">
+        <div class="fcard-icon">↻</div>
+        <div class="fcard-title">Monthly Rebalancing</div>
+        <div class="fcard-body">Weights are recalculated and rebalanced on the last trading day of each month. By continuously favouring the less volatile asset, rebalancing systematically harvests the volatility premium — smoothing the return path and compounding gains across full market cycles.</div>
+        <div class="fcard-badge">End of month, every month</div>
+      </div>
+      <div class="fcard reveal reveal-d4">
+        <div class="fcard-icon">◎</div>
+        <div class="fcard-title">Inflation Sensitivity</div>
+        <div class="fcard-body">Bitcoin and Gold are hard assets deemed to protect investors from monetary debasement. Gold leads when the economy contracts and real rates fall. Bitcoin outperforms when the economy expands. SPY provides growth equity exposure. BSG covers the full inflation regime cycle.</div>
+        <div class="fcard-badge">Multi-regime inflation coverage</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- WHY BSG                                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="why">
+  <div class="wrap">
+    <div class="sec-tag reveal">Investment Case</div>
+    <h2 class="reveal reveal-d1">Why <em>BSG?</em></h2>
+    <p class="sec-desc reveal reveal-d2">Three structural arguments for allocating to a volatility-weighted Bitcoin, S&amp;P 500, and Gold strategy.</p>
+
+    <div class="why-grid">
+      <div class="wcard wide reveal reveal-d2">
+        <div class="wnum">01</div>
+        <div>
+          <h3>Inflation Protection Across All Regimes</h3>
+          <p>Gold has proved itself a store of value over thousands of years. Bitcoin is its digital equivalent — a hard asset with algorithmically fixed supply and growing institutional recognition. Both are deemed to protect investors from monetary inflation and currency debasement. Gold tends to lead when the economy is contracting and long-term real interest rates fall. Bitcoin has performed best in expanding economies when risk appetite is high. SPY provides broad equity growth throughout. Together, BSG delivers inflation protection whether rates are rising or falling, making it one of the few strategies with genuine multi-regime inflation coverage.</p>
+        </div>
+      </div>
+
+      <div class="wcard reveal reveal-d3">
+        <div class="wnum">02</div>
+        <div>
+          <h3>Systematic Risk Management</h3>
+          <p>The strategy adjusts weightings monthly according to historic volatility. The less volatile asset is accorded the higher weighting. By automatically adjusting as market conditions evolve, rebalancing continually favours the less risky asset — smoothing and enhancing combined returns over time. No discretionary judgement. No emotional bias. No style drift. Pure, repeatable process executed with institutional precision.</p>
+        </div>
+      </div>
+
+      <div class="wcard reveal reveal-d4">
+        <div class="wnum">03</div>
+        <div>
+          <h3>Portfolio Diversification</h3>
+          <p>Bitcoin, Gold, and US equities provide genuine diversification to a balanced portfolio. Their distinct macroeconomic sensitivities mean the three assets rarely move in the same direction for the same reason. BSG offers a convenient, risk-prudent way to access all three in a single rebalancing structure — reducing concentration risk while preserving each asset's unique return drivers and inflation characteristics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────────────── -->
+<footer>
+  <div class="wrap">
+    <div class="footer-logo">Walras Research</div>
+    <div class="footer-copy">
+      BSG Strategy — Bitcoin · S&amp;P 500 · Gold<br>
+      For professional investors only. Past performance is not indicative of future results.
+    </div>
+  </div>
+</footer>
+
+<!-- ── DATA ─────────────────────────────────────────────────── -->
+<script src="data.js" onerror="void(0)"></script>
+
+<script>
+// ── Constants ───────────────────────────────────────────────
+const COLORS = {
+  bsg:      '#12B5A6',
+  btc_gold: '#A78BFA',
+  btc:      '#F59E0B',
+  gold:     '#C9A84C',
+  spy:      '#60A5FA',
+};
+
+const LABELS = {
+  bsg:      'BSG Strategy',
+  btc_gold: 'BTC+Gold',
+  btc:      'Bitcoin',
+  gold:     'Gold (GLD)',
+  spy:      'S&P 500',
+};
+
+const SERIES_ORDER = ['bsg', 'btc_gold', 'btc', 'gold', 'spy'];
+
+// ── State ────────────────────────────────────────────────────
+let chart   = null;
+let series  = [];
+let period  = '1Y';
+let hidden  = new Set();
+
+// ── Utilities ────────────────────────────────────────────────
+function pct(v, decimals = 1) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return (v >= 0 ? '+' : '') + (v * 100).toFixed(decimals) + '%';
+}
+
+function pctSign(v) {
+  const t = pct(v);
+  return { text: t, cls: (v >= 0 ? 'pos' : 'neg') };
+}
+
+function periodStart(p, lastDate) {
+  const d = new Date(lastDate);
+  switch (p) {
+    case 'ALL': return new Date('2017-12-31');
+    case '5Y':  d.setFullYear(d.getFullYear() - 5); return d;
+    case '2Y':  d.setFullYear(d.getFullYear() - 2); return d;
+    case '1Y':  d.setFullYear(d.getFullYear() - 1); return d;
+    case 'YTD': return new Date(d.getFullYear(), 0, 1);
+    case '6M':  d.setMonth(d.getMonth() - 6); return d;
+    case '3M':  d.setMonth(d.getMonth() - 3); return d;
+    case '1M':  d.setMonth(d.getMonth() - 1); return d;
+    default:    return new Date('2017-12-31');
+  }
+}
+
+function calcMetrics(points) {
+  if (!points || points.length < 3) return null;
+  const idx = points.map(p => p.index);
+  const base = idx[0];
+  const norm = idx.map(v => v / base);
+  const n = norm.length;
+
+  const totalReturn = norm[n - 1] - 1;
+  const ms = new Date(points[n-1].date) - new Date(points[0].date);
+  const years = ms / (365.25 * 86400000);
+
+  const cagr = years > 0.05 ? Math.pow(norm[n-1], 1 / years) - 1 : NaN;
+
+  // daily returns from normalised index
+  const dr = [];
+  for (let i = 1; i < n; i++) dr.push(norm[i] / norm[i-1] - 1);
+  const mean = dr.reduce((a, b) => a + b, 0) / dr.length;
+  const v2   = dr.reduce((a, b) => a + (b - mean) ** 2, 0) / (dr.length - 1);
+  const vol  = Math.sqrt(v2 * 252);
+
+  let maxDD = 0, peak = norm[0];
+  for (const v of norm) {
+    if (v > peak) peak = v;
+    const dd = v / peak - 1;
+    if (dd < maxDD) maxDD = dd;
+  }
+
+  const sharpe = vol > 0 && !isNaN(cagr) ? cagr / vol : NaN;
+  const calmar = maxDD < 0 && !isNaN(cagr) ? cagr / Math.abs(maxDD) : NaN;
+  return { totalReturn, cagr, vol, maxDD, sharpe, calmar };
+}
+
+// ── Chart ────────────────────────────────────────────────────
+function buildDatasets() {
+  if (!series.length) return [];
+  const last = series[0].points.at(-1).date;
+  const cutoff = periodStart(period, last);
+
+  return SERIES_ORDER.map(key => {
+    const s = series.find(x => x.key === key);
+    if (!s) return null;
+    const pts = s.points.filter(p => new Date(p.date) >= cutoff);
+    if (!pts.length) return null;
+    const base = pts[0].index;
+    const data = pts.map(p => ({ x: p.date, y: (p.index / base) * 100 }));
+    const c = COLORS[key] || '#888';
+    return {
+      label: LABELS[key] || key,
+      data,
+      borderColor: c,
+      backgroundColor: key === 'bsg'
+        ? 'rgba(18,181,166,0.06)'
+        : 'transparent',
+      borderWidth: key === 'bsg' ? 2.5 : 1.6,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      tension: 0,
+      fill: key === 'bsg',
+      hidden: hidden.has(key),
+      _key: key,
+    };
+  }).filter(Boolean);
+}
+
+function renderChart() {
+  const datasets = buildDatasets();
+  if (!datasets.length) return;
+
+  // Update date range label
+  const visible = datasets.filter(d => !d.hidden);
+  if (visible.length) {
+    const pts = visible[0].data;
+    const fmt = s => new Date(s).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    document.getElementById('chart-range').textContent =
+      `${fmt(pts[0].x)} — ${fmt(pts.at(-1).x)}`;
+  }
+
+  if (!chart) {
+    const ctx = document.getElementById('perfChart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 300 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0D1220',
+            borderColor: '#1A2236',
+            borderWidth: 1,
+            padding: 12,
+            titleColor: '#8B96B2',
+            bodyColor: '#DDE3EF',
+            titleFont:  { family: "'JetBrains Mono', monospace", size: 11 },
+            bodyFont:   { family: "'JetBrains Mono', monospace", size: 12 },
+            callbacks: {
+              title: items => {
+                const d = new Date(items[0].parsed.x);
+                return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+              },
+              label: ctx => {
+                const v = ctx.parsed.y;
+                const diff = v - 100;
+                const sign = diff >= 0 ? '+' : '';
+                return ` ${ctx.dataset.label}: ${v.toFixed(1)}  (${sign}${diff.toFixed(1)}%)`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            type: 'time',
+            time: { unit: 'month', tooltipFormat: 'MMM yyyy', displayFormats: { month: 'MMM yy' } },
+            grid:  { color: 'rgba(26,34,54,0.8)', drawBorder: false },
+            ticks: { color: '#3D4D6B', font: { family: "'JetBrains Mono', monospace", size: 10 }, maxRotation: 0, maxTicksLimit: 10 },
+          },
+          y: {
+            position: 'right',
+            grid:  { color: 'rgba(26,34,54,0.8)', drawBorder: false },
+            ticks: {
+              color: '#3D4D6B',
+              font:  { family: "'JetBrains Mono', monospace", size: 10 },
+              callback: v => v.toFixed(0),
+            },
+          },
+        },
+      },
+    });
+  } else {
+    chart.data.datasets = datasets;
+    chart.update('none');
+  }
+
+  renderMetrics();
+}
+
+// ── Metrics ──────────────────────────────────────────────────
+function renderMetrics() {
+  const container = document.getElementById('metrics-row');
+  if (!series.length) return;
+  const last = series[0].points.at(-1).date;
+  const cutoff = periodStart(period, last);
+
+  const defs = [
+    { key: 'totalReturn', label: 'Total Return',  render: v => pctSign(v) },
+    { key: 'cagr',        label: 'Ann. Return',   render: v => pctSign(v) },
+    { key: 'vol',         label: 'Ann. Volatility', render: v => ({ text: isNaN(v) ? '—' : (v*100).toFixed(1)+'%', cls: '' }) },
+    { key: 'maxDD',       label: 'Max Drawdown',  render: v => pctSign(v) },
+    { key: 'sharpe',      label: 'Sharpe Ratio',  render: v => ({ text: isNaN(v) ? '—' : v.toFixed(2), cls: v > 0 ? 'pos' : 'neg' }) },
+  ];
+
+  container.innerHTML = defs.map(def => {
+    const rows = SERIES_ORDER.map(key => {
+      if (hidden.has(key)) return '';
+      const s = series.find(x => x.key === key);
+      if (!s) return '';
+      const pts = s.points.filter(p => new Date(p.date) >= cutoff);
+      const m = calcMetrics(pts);
+      const c = COLORS[key] || '#888';
+      const { text, cls } = m ? def.render(m[def.key]) : { text: '—', cls: '' };
+      return `<div class="mrow">
+        <div class="mrow-label">
+          <div class="mrow-dot" style="background:${c}"></div>
+          <span>${LABELS[key] || key}</span>
+        </div>
+        <div class="mval ${cls}">${text}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="mcard">
+      <div class="mcard-title">${def.label}</div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+// ── Legend buttons ───────────────────────────────────────────
+function buildLegend() {
+  const bar = document.getElementById('series-bar');
+  bar.innerHTML = SERIES_ORDER.map(key => {
+    const s = series.find(x => x.key === key);
+    if (!s) return '';
+    const c = COLORS[key] || '#888';
+    return `<button class="sleg" data-k="${key}" style="--c:${c}">
+      <div class="sleg-dot" style="background:${c}"></div>
+      ${LABELS[key] || key}
+    </button>`;
+  }).join('');
+
+  bar.querySelectorAll('.sleg').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.k;
+      if (hidden.has(k)) { hidden.delete(k); btn.classList.remove('off'); }
+      else               { hidden.add(k);    btn.classList.add('off'); }
+      if (chart) {
+        chart.data.datasets.forEach(d => { if (d._key === k) d.hidden = hidden.has(k); });
+        chart.update();
+      }
+      renderMetrics();
+    });
+  });
+}
+
+// ── Hero stats ───────────────────────────────────────────────
+function populateHero() {
+  const bsg = series.find(s => s.key === 'bsg');
+  if (!bsg?.metrics) return;
+  const m = bsg.metrics;
+
+  function set(id, v, isPercent, isColoured) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (v === null || v === undefined) { el.textContent = '—'; return; }
+    if (isPercent) {
+      const val = v * 100;
+      el.textContent = (val >= 0 ? '+' : '') + val.toFixed(1) + '%';
+      if (isColoured) el.className = 'hstat-val ' + (val >= 0 ? 'pos' : 'neg');
+    } else {
+      el.textContent = isNaN(v) ? '—' : v.toFixed(2);
+    }
+  }
+
+  set('h-total',  m.total_return, true, true);
+  set('h-cagr',   m.cagr,         true, true);
+  set('h-sharpe', m.sharpe_0rf,   false, false);
+  set('h-mdd',    m.max_drawdown, true, true);
+  set('h-vol',    m.volatility,   true, false);
+}
+
+// ── Feature badges ───────────────────────────────────────────
+function updateBadges() {
+  const bsg = series.find(s => s.key === 'bsg');
+  if (!bsg?.metrics) return;
+  const mdd = bsg.metrics.max_drawdown;
+  const vol = bsg.metrics.volatility;
+  if (mdd !== null && mdd !== undefined) {
+    const el = document.getElementById('feat-mdd-badge');
+    if (el) el.textContent = `BSG max drawdown: ${(mdd*100).toFixed(1)}%`;
+  }
+  if (vol !== null && vol !== undefined) {
+    const el = document.getElementById('feat-vol-badge');
+    if (el) el.textContent = `BSG ann. volatility: ${(vol*100).toFixed(1)}%`;
+  }
+}
+
+// ── Init ─────────────────────────────────────────────────────
+function init() {
+  if (typeof window.BSG_DATA === 'undefined' || !window.BSG_DATA) {
+    const panel = document.getElementById('perf-content');
+    panel.innerHTML = `<div class="chart-panel">
+      <div class="no-data">
+        <h3>Performance Data Not Available</h3>
+        <p>Generate data by running the strategy script:</p>
+        <br>
+        <code>python main.py</code>
+        <p style="margin-top:14px">This creates <code>web/data.js</code> — then reload this page.</p>
+      </div>
+    </div>`;
+    return;
+  }
+
+  const data = window.BSG_DATA;
+  series = (data.series || []).sort((a, b) =>
+    SERIES_ORDER.indexOf(a.key) - SERIES_ORDER.indexOf(b.key)
+  );
+
+  if (data.generated_at) {
+    document.getElementById('hdr-date').textContent = `Data: ${data.generated_at}`;
+  }
+
+  populateHero();
+  updateBadges();
+  buildLegend();
+  renderChart();
+
+  // Period buttons
+  document.getElementById('periods').querySelectorAll('.ppill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ppill').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      period = btn.dataset.p;
+      renderChart();
+    });
+  });
+}
+
+// ── Scroll / nav ─────────────────────────────────────────────
+function setupNav() {
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const dots = document.querySelectorAll('.side-dot');
+
+  dots.forEach(d => {
+    d.addEventListener('click', () => {
+      document.getElementById(d.dataset.t)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+        dots.forEach(d => d.classList.toggle('active', d.dataset.t === id));
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => obs.observe(s));
+}
+
+function setupReveal() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+// ── Boot ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  setupNav();
+  setupReveal();
+  init();
+});
+</script>
+</body>
+</html>
